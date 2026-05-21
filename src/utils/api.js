@@ -1,21 +1,25 @@
 import axios from 'axios'
 
-// 1. तुमच्या Render डॅशबोर्डवरून मिळालेली लाईव्ह बॅकएंड लिंक इथे पेस्ट करा
-// (टीप: लिंकच्या शेवटी '/' किंवा '/api' लिहू नका, फक्त मूळ लिंक टाका)
-const RENDER_BACKEND_URL = 'https://e-court-api.onrender.com';
+// ⚠️ बदललेला भाग: इथे तुमची खरी Vercel लाईव्ह बॅकएंड लिंक टाकली आहे
+const RENDER_BACKEND_URL = 'https://server-wheat-zeta-44.vercel.app';
 
 export const api = axios.create({ 
-  // हा कोड सिस्टीम लाईव्ह आहे की लोकल, ते आपोआप तपासून अचूक URL सेट करेल
-  baseURL: import.meta.env.PROD 
-    ? `${RENDER_BACKEND_URL}/api` 
-    : '/api' 
+  baseURL: `${RENDER_BACKEND_URL}/api` 
 })
 
-api.interceptors.request.use(cfg => {
-  const token = localStorage.getItem('ecourt_token')
-  if (token) cfg.headers.Authorization = `Bearer ${token}`
-  return cfg
-})
+// सुधारित इंटरसेप्टर - जो प्रत्येक रिक्वेस्टसोबत टोकन १००% सक्तीने पाठवेल
+api.interceptors.request.use(
+  (cfg) => {
+    const token = localStorage.getItem('ecourt_token')
+    if (token) {
+      cfg.headers['Authorization'] = `Bearer ${token}`;
+    }
+    return cfg;
+  },
+  (err) => {
+    return Promise.reject(err);
+  }
+)
 
 api.interceptors.response.use(
   res => res,
@@ -38,8 +42,10 @@ export const formatCurrency = (amount) => {
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount)
 }
 
-export const getInitials = (name = '') =>
-  name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
+export const getInitials = (name = '') => {
+  if (!name) return '';
+  return name.split(' ').map(w => w).join('').toUpperCase().slice(0, 2);
+}
 
 export const getStatusBadge = (status) => {
   const map = {
@@ -52,4 +58,8 @@ export const getStatusBadge = (status) => {
 }
 
 export const avatarColors = ['avatar-blue', 'avatar-green', 'avatar-amber', 'avatar-coral']
-export const getAvatarColor = (name = '') => avatarColors[name.charCodeAt(0) % 4]
+
+export const getAvatarColor = (name = '') => {
+  if (!name) return avatarColors;
+  return avatarColors[name.charCodeAt(0) % 4];
+}
